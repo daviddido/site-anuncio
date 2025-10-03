@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site de Anúncios</title>
+  <style>
+   body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background-color: #f4f4f4;
+
+  /* Flex para empurrar o footer para o fim */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+    header {
+      background: #007bff;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 { margin: 0; }
+
+    /* Botão de login */
+    #loginBtn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: white;
+      color: #007bff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #loginBtn:hover { background: #ddd; }
+
+   .container {
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 10px;
+  flex: 1; /* Faz o container ocupar o espaço disponível */
+}
+
+
+    #adForm {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    #adForm input, #adForm textarea, #adForm button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    #adForm button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    #adForm button:hover { background: #0056b3; }
+
+    #ads {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .ad {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      position: relative;
+    }
+
+    .ad img {
+      width: 100%;
+      max-height: 250px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .ad h2 { margin: 10px 0 0; }
+    .ad p { margin: 10px 0; }
+
+    .ad a {
+      display: inline-block;
+      margin-top: 10px;
+      color: #007bff;
+      font-weight: bold;
+      text-decoration: none;
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+    }
+    .ad a:hover { text-decoration: underline; }
+
+    .deleteBtn {
+      margin-top: 10px;
+      padding: 6px 12px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .deleteBtn:hover { background: darkred; }
+
+   footer {
+  background-color: #222;
+  color: #ccc;
+  text-align: center;
+  padding: 15px;
+  margin-top: auto; /* força o rodapé para o fim */
+}
+footer button {
+  background: transparent;
+  border: 2px solid rgb(96, 98, 98); /* cor da borda */
+  color: rgb(96, 98, 98);            /* cor do texto */
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+footer button:hover {
+  background: #4b4c4c;
+  color: white;
+}
+
+    /* ===== Modal de Login ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      text-align: center;
+    }
+    .modal-content input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    .close {
+      float: right;
+      font-size: 20px;
+      cursor: pointer;
+      color: red;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Site de Anúncios</h1>
+  <button id="loginBtn" onclick="openLogin()">Login</button>
+</header>
+
+<div class="container">
+  <div id="adForm">
+    <h2>Adicionar Novo Anúncio</h2>
+    <input type="text" id="title" placeholder="Título do anúncio">
+    <textarea id="description" rows="3" placeholder="Descrição"></textarea>
+    <input type="text" id="imageUrl" placeholder="URL da imagem (opcional)">
+    <input type="text" id="linkUrl" placeholder="Link (opcional)">
+    <button onclick="addAd()">Publicar</button>
+  </div>
+
+  <div id="ads"></div>
+</div>
+
+<footer>
+  &copy; 2024 Site de Anúncios. Todos os direitos reservados.              
+  <a href="https://weliton09-p1.github.io/ImperialGroupGeral/" target="_blank">
+  <button>Desenvolvedor</button>
+</a>
+</footer>
+
+<!-- Modal Login -->
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <span class="close" onclick="closeLogin()">&times;</span>
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Usuário">
+    <input type="password" id="password" placeholder="Senha">
+    <button onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<script>
+  let ads = [];
+  let isLoggedIn = false;
+
+  function openLogin() {
+    document.getElementById("loginModal").style.display = "flex";
+  }
+  function closeLogin() {
+    document.getElementById("loginModal").style.display = "none";
+  }
+
+  function doLogin() {
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+
+    if (user === "admin" && pass === "1234") {
+      isLoggedIn = true;
+      document.getElementById("loginBtn").textContent = "✅|Logado";
+      document.getElementById("loginBtn").onclick = logout;
+      closeLogin();
+      renderAds();
+      alert("Login realizado com sucesso!");
+    } else {
+      alert("Usuário ou senha incorretos!");
+    }
+  }
+
+  function logout() {
+    isLoggedIn = false;
+    document.getElementById("loginBtn").textContent = "Login";
+    document.getElementById("loginBtn").onclick = openLogin;
+    renderAds();
+    alert("Você saiu da conta.");
+  }
+
+  function addAd() {
+    const title = document.getElementById("title").value.trim();
+    const desc = document.getElementById("description").value.trim();
+    const imageUrl = document.getElementById("imageUrl").value.trim();
+    const linkUrl = document.getElementById("linkUrl").value.trim();
+
+    if (!title || !desc) {
+      alert("Preencha título e descrição.");
+      return;
+    }
+
+    const ad = { id: Date.now(), title, description: desc, imageUrl, linkUrl };
+    ads.push(ad);
+    renderAds();
+
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("imageUrl").value = "";
+    document.getElementById("linkUrl").value = "";
+  }
+
+  function deleteAd(id) {
+    ads = ads.filter(ad => ad.id !== id);
+    renderAds();
+  }
+
+  function renderAds() {
+    const adsContainer = document.getElementById("ads");
+    adsContainer.innerHTML = "";
+
+    ads.forEach(ad => {
+      const adDiv = document.createElement("div");
+      adDiv.className = "ad";
+
+      if (ad.imageUrl) {
+        const adImg = document.createElement("img");
+        adImg.src = ad.imageUrl;
+        adDiv.appendChild(adImg);
+      }
+
+      const adTitle = document.createElement("h2");
+      adTitle.textContent = ad.title;
+
+      const adDesc = document.createElement("p");
+      adDesc.textContent = ad.description;
+
+      adDiv.appendChild(adTitle);
+      adDiv.appendChild(adDesc);
+
+      if (ad.linkUrl) {
+        const adLink = document.createElement("a");
+        adLink.href = ad.linkUrl;
+        adLink.target = "_blank";
+        adLink.textContent = "Visitar link";
+        adDiv.appendChild(adLink);
+      }
+
+      if (isLoggedIn) {
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Excluir";
+        delBtn.className = "deleteBtn";
+        delBtn.onclick = () => deleteAd(ad.id);
+        adDiv.appendChild(delBtn);
+      }
+
+      adsContainer.appendChild(adDiv);
+    });
+  }
+</script>
+</body>
+</html>
